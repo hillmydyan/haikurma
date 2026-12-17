@@ -332,6 +332,7 @@ async function runOpenAiCompatibleLoop(
         messages,
         tools,
         tool_choice: "auto",
+        stream: false,
       }),
     });
 
