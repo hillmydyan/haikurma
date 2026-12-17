@@ -17,6 +17,7 @@ import {
   IntegrationsModal,
   KURMABOT_SKILLS,
 } from "@/components/IntegrationsModal";
+import { MarkdownMessage } from "@/components/MarkdownMessage";
 
 interface ChatSessionItem {
   id: string;
@@ -367,10 +368,10 @@ export function ChatClient({
                     className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
                   >
                     <div
-                      className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                      className={`rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                         m.role === "user"
-                          ? "rounded-tr-sm bg-emerald-600 text-white"
-                          : "rounded-tl-sm border border-slate-200 bg-slate-50 text-slate-800"
+                          ? "max-w-[85%] rounded-tr-sm bg-emerald-600 text-white"
+                          : "max-w-[95%] rounded-tl-sm border border-slate-200 bg-slate-50 text-slate-800"
                       }`}
                     >
                       {toolsUsed.length > 0 && (
@@ -386,7 +387,7 @@ export function ChatClient({
                           ))}
                         </div>
                       )}
-                      <div className="whitespace-pre-wrap">{m.content}</div>
+                      <MarkdownMessage content={m.content} isUser={m.role === "user"} />
                     </div>
                   </div>
                 );

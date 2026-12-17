@@ -215,8 +215,11 @@ export async function getUnderperformingViralVideos(params: {
   minViews?: number;
   maxOrders?: number;
 }) {
+  const start = new Date();
+  start.setDate(start.getDate() - 365);
   const all = await getVideoPerformanceList({
     userId: params.userId,
+    startStr: start.toISOString().slice(0, 10),
     limit: 100,
     sortBy: "views",
   });

@@ -100,23 +100,34 @@ const TOOL_DEFINITIONS: ToolDefinition[] = [
   },
 ];
 
+function defaultStartDateDaysAgo(days = 365): string {
+  const d = new Date();
+  d.setDate(d.getDate() - days);
+  return d.toISOString().slice(0, 10);
+}
+
 async function executeTool(
   userId: string,
   name: string,
   args: Record<string, unknown>
 ): Promise<unknown> {
+  const startDate =
+    typeof args.startDate === "string" && args.startDate.trim()
+      ? args.startDate
+      : defaultStartDateDaysAgo(365);
+  const endDate =
+    typeof args.endDate === "string" && args.endDate.trim()
+      ? args.endDate
+      : undefined;
+
   switch (name) {
     case "get_sales_summary":
-      return getSalesSummary(
-        userId,
-        typeof args.startDate === "string" ? args.startDate : undefined,
-        typeof args.endDate === "string" ? args.endDate : undefined
-      );
+      return getSalesSummary(userId, startDate, endDate);
     case "get_top_videos":
       return getVideoPerformanceList({
         userId,
-        startStr: typeof args.startDate === "string" ? args.startDate : undefined,
-        endStr: typeof args.endDate === "string" ? args.endDate : undefined,
+        startStr: startDate,
+        endStr: endDate,
         sortBy:
           args.sortBy === "views" ||
           args.sortBy === "orders" ||
@@ -135,8 +146,8 @@ async function executeTool(
     case "get_product_performance":
       return getProductPerformance({
         userId,
-        startStr: typeof args.startDate === "string" ? args.startDate : undefined,
-        endStr: typeof args.endDate === "string" ? args.endDate : undefined,
+        startStr: startDate,
+        endStr: endDate,
         limit: typeof args.limit === "number" ? args.limit : 15,
       });
     case "get_commission_and_withdrawal_status":
@@ -153,9 +164,10 @@ Tanggal hari ini: ${today}.
 
 ATURAN WAJIB:
 1. SELALU panggil tool yang relevan sebelum menjawab pertanyaan tentang angka penjualan, komisi, saldo siap tarik, views video, atau performa produk. DILARANG mengarang atau menebak angka.
-2. Jika data di database masih kosong (0 order atau 0 video), katakan dengan jujur bahwa data belum tersedia dan arahkan user ke menu **Settings** untuk menghubungkan akun TikTok, Seller Center, atau mengupload laporan CSV Affiliate.
-3. Gunakan format mata uang Rupiah yang rapi (contoh: Rp 1.250.000) dan angka ribuan bertitik.
-4. Berikan jawaban yang ringkas, terstruktur (bullet/tabel singkat), dan selalu sertakan **Rekomendasi Aksi Konkret** untuk kreator (misal: video mana yang perlu di-reangle, produk mana yang harus di-push, atau produk mana yang returnya terlalu tinggi).`;
+2. Jika user tidak menyebut rentang tanggal spesifik, JANGAN batasi hanya 7 atau 30 hari — biarkan startDate kosong agar seluruh data historis (1 tahun terakhir) ikut terbaca.
+3. Jika data di database masih kosong (0 order atau 0 video), katakan dengan jujur bahwa data belum tersedia dan arahkan user ke tombol **Integrasi** di pojok kanan atas untuk menyambungkan akun TikTok, Seller Center, atau upload laporan CSV Affiliate.
+4. Gunakan format mata uang Rupiah yang rapi (contoh: Rp 1.250.000) dan angka ribuan bertitik.
+5. SELALU sajikan data ringkasan metrik, daftar video, maupun daftar produk dalam bentuk **tabel Markdown** yang rapi dan terstruktur (misal kolom: \`Video | Upload | Views | Likes | Komentar | Share | Order | Komisi | RPM\`), diikuti poin insight singkat dan **Rekomendasi Aksi Konkret**.`;
 }
 
 export interface ChatTurnMessage {
